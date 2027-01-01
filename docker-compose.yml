@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: kosh-postgres
+    environment:
+      POSTGRES_USER: kosh
+      POSTGRES_PASSWORD: kosh
+      POSTGRES_DB: kosh
+    ports:
+      - "5433:5432"
+    volumes:
+      - kosh_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kosh -d kosh"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    container_name: kosh-redis
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - kosh_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: kosh-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  kosh_pg_data:
+  kosh_redis_data:
